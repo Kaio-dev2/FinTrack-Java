@@ -5,8 +5,10 @@ import org.springframework.boot.ApplicationRunner;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.core.userdetails.*;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.transaction.annotation.Transactional;
 
 @Configuration
@@ -38,6 +40,20 @@ public class Access {
       if (hashes.isEmpty()) throw new UsernameNotFoundException("Usuário não encontrado.");
       return User.withUsername(email).password(hashes.getFirst()).roles("USER").build();
     };
+  }
+
+  @Bean
+  SecurityFilterChain filter(HttpSecurity http) throws Exception {
+    return http.authorizeHttpRequests(auth -> auth.anyRequest().permitAll())
+        .formLogin(
+            login ->
+                login
+                    .loginPage("/entrar")
+                    .loginProcessingUrl("/login")
+                    .defaultSuccessUrl("/", true)
+                    .failureUrl("/entrar?erro"))
+        .logout(out -> out.logoutSuccessUrl("/entrar"))
+        .build();
   }
 
   @Transactional
