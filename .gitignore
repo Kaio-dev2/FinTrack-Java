@@ -1,0 +1,6 @@
+
+# Bancos locais quando o JAR é iniciado na raiz
+/dados/
+*.mv.db
+*.trace.db
+.env
