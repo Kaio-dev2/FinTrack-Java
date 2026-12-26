@@ -4,3 +4,5 @@
 *.mv.db
 *.trace.db
 .env
+jre.zip
+FinTrack-Windows-x64.zip

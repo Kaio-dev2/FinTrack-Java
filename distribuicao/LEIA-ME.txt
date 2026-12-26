@@ -1,0 +1,28 @@
+FinTrack 1.0.0 | Windows x64
+
+1. Extraia o ZIP inteiro em uma pasta.
+2. Abra FinTrack.cmd para usar no navegador ou FinTrack-Desktop.cmd
+   para usar a janela JavaFX. Execute apenas um deles por vez.
+3. No navegador, escolha "Criar uma conta". Para testar com dados fictícios,
+   escolha a demonstração. Não grave informações pessoais nessa área compartilhada.
+   No JavaFX, clique em "Entrar na conta" e inclua o nome apenas no cadastro.
+4. Para sair, feche a janela do JavaFX ou pressione Ctrl+C no terminal.
+   Fechar a aba do navegador não encerra o programa.
+
+Acesso local em http://127.0.0.1:8095/entrar
+Não é preciso instalar Java, Maven ou MySQL.
+
+Dados locais
+O banco fica em %LOCALAPPDATA%\FinTrack\dados. Para fazer uma cópia de
+segurança, feche o programa e copie essa pasta para um local protegido.
+Os arquivos do banco não são criptografados. Não compartilhe essa pasta.
+Para atualizar, extraia a nova versão em outra pasta e abra o novo iniciador.
+
+Código e documentação
+https://github.com/Kaio-dev2/FinTrack-Java/tree/v1.0.0
+
+Inclui Eclipse Temurin JRE 21.0.13.1+2, com licenças em runtime/legal.
+Código-fonte correspondente ao runtime
+https://github.com/adoptium/temurin21-binaries/releases/download/jdk-21.0.13.1%2B2/OpenJDK21U-jdk-sources_21.0.13.1_2.tar.gz
+JavaFX 21.0.7
+https://github.com/openjdk/jfx21u

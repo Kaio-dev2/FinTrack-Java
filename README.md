@@ -2,6 +2,18 @@
 
 Gestor local de finanças pessoais. Registre receitas e despesas, acompanhe vencimentos e compare o fluxo de caixa dos últimos seis meses.
 
+## Baixar e usar
+
+**[Windows 64 bits com Java incluído](https://github.com/Kaio-dev2/FinTrack-Java/releases/latest/download/FinTrack-Windows-x64.zip)** · [JAR para Java 21 ou superior](https://github.com/Kaio-dev2/FinTrack-Java/releases/latest/download/FinTrack.jar) · [Todas as versões e instruções](https://github.com/Kaio-dev2/FinTrack-Java/releases)
+
+No Windows, extraia o ZIP inteiro e abra **FinTrack.cmd**. Mantenha o terminal aberto. Se o navegador não abrir, acesse [Entrar](http://127.0.0.1:8095/entrar). Para fechar, use Ctrl+C no terminal. O pacote também inclui **FinTrack-Desktop.cmd** para a interface JavaFX. Use apenas um dos dois iniciadores.
+
+Para usar o JAR no navegador em outro sistema com Java 21 ou superior, execute `java -jar FinTrack.jar --browser` na mesma pasta a cada vez. As bibliotecas JavaFX desse JAR são para Linux x64.
+
+**Seus dados ficam no computador.** Os iniciadores do ZIP usam a pasta `%LOCALAPPDATA%\FinTrack\dados`. O JAR usa a pasta `dados` do diretório de execução. Os arquivos do banco não são criptografados. Feche a aplicação antes de copiar a pasta para um local protegido.
+
+A imagem abaixo mostra um exemplo com dados fictícios.
+
 ![Painel web do FinTrack com dados fictícios](docs/web.png)
 
 <details>
@@ -11,14 +23,14 @@ Gestor local de finanças pessoais. Registre receitas e despesas, acompanhe venc
 
 </details>
 
-## Como executar
+## Como compilar e executar pelo código-fonte
 
 Use um JDK 21 ou superior e compile na máquina que vai executar o JavaFX. Na primeira execução, o Maven baixa as dependências.
 
 ```sh
 cd fintrack
 sh mvnw clean package
-java -jar target/fintrack-0.0.1-SNAPSHOT.jar
+java -jar target/fintrack-1.0.0.jar
 ```
 
 No Windows, substitua `sh mvnw` por `.\mvnw.cmd`. Com Maven instalado, também é possível executar `mvn clean package`.
@@ -26,14 +38,14 @@ No Windows, substitua `sh mvnw` por `.\mvnw.cmd`. Com Maven instalado, também �
 Abra [http://127.0.0.1:8095](http://127.0.0.1:8095) no navegador. Para iniciar também a janela nativa, encerre o processo com Ctrl+C e execute o comando abaixo.
 
 ```sh
-java -jar target/fintrack-0.0.1-SNAPSHOT.jar --desktop
+java -jar target/fintrack-1.0.0.jar --desktop
 ```
 
 As duas interfaces usam o mesmo banco. Mantenha apenas um processo em execução. Após lançar uma transação no navegador, clique em **Atualizar** na janela JavaFX.
 
 ### Primeiro acesso
 
-O painel abre com dados fictícios. A demonstração é compartilhada por quem acessa a mesma instalação. Use apenas exemplos nesse espaço.
+Na tela de entrada, escolha criar uma conta ou explorar a demonstração. A demonstração é compartilhada por quem acessa a mesma instalação. Use apenas exemplos nesse espaço.
 
 - **Navegador** — use [Criar minha conta](http://127.0.0.1:8095/cadastro) para iniciar um perfil vazio.
 - **Desktop** — em **Entrar na conta**, informe nome, e-mail e senha para criar um perfil. Em acessos seguintes, deixe o nome em branco.
@@ -61,6 +73,15 @@ A aplicação usa Java 21, Spring Boot 4, Spring Security, JDBC, JavaFX, Spring 
 | StatementController | Exportação mensal em CSV |
 
 Por padrão, o H2 grava em `dados/fintrack` na pasta de execução. Mantenha a mesma pasta ao reiniciar. Para testar outro banco, configure `FINTRACK_DB` com a URL JDBC, `FINTRACK_USER` e `FINTRACK_PASSWORD`. O driver MySQL está incluído. Os testes automatizados usam H2 em memória.
+
+## Como montar o ZIP do Windows
+
+Baixe o [Temurin JRE 21.0.13.1+2 para Windows x64](https://github.com/adoptium/temurin21-binaries/releases/download/jdk-21.0.13.1%2B2/OpenJDK21U-jre_x64_windows_hotspot_21.0.13.1_2.zip) como `jre.zip` na raiz do repositório. O empacotador verifica o SHA-256 do runtime e inclui as licenças originais. Na raiz, execute com JDK 21 e Maven.
+
+```sh
+mvn -f fintrack/pom.xml clean package -Djavafx.platform=win
+java distribuicao/Empacotar.java jre.zip FinTrack-Windows-x64.zip
+```
 
 ## Como continuar o desenvolvimento
 
