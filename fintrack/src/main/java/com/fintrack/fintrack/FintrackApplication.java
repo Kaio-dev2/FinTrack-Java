@@ -8,6 +8,6 @@ public class FintrackApplication {
 
   public static void main(String[] args) {
     var context = SpringApplication.run(FintrackApplication.class, args);
-    Desktop.launchApp(context, args);
+    if (java.util.Arrays.asList(args).contains("--desktop")) Desktop.launchApp(context, args);
   }
 }

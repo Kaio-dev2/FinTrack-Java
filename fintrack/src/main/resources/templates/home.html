@@ -1,0 +1,423 @@
+<!doctype html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta name="_csrf" th:content="${_csrf.token}" />
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title th:text="${title+' · FinTrack'}"></title>
+    <link rel="stylesheet" href="/ui.css" />
+  </head>
+  <body>
+    <aside>
+      <a class="brand" href="/">
+        <i>
+          <svg aria-hidden="true"><use href="/icons.svg#ChartNoAxesCombined"></use></svg>
+        </i>
+        FinTrack
+      </a>
+      <small>FINANÇAS</small>
+      <nav>
+        <a th:classappend="${tab=='inicio'?'on':''}" th:href="|/?mes=${month}|">
+          <svg aria-hidden="true"><use href="/icons.svg#LayoutDashboard"></use></svg>
+          Visão geral
+        </a>
+        <a th:classappend="${tab=='extrato'?'on':''}" th:href="|/?aba=extrato&mes=${month}|">
+          <svg aria-hidden="true"><use href="/icons.svg#ArrowRightLeft"></use></svg>
+          Transações
+        </a>
+        <a th:classappend="${tab=='pendentes'?'on':''}" th:href="|/?aba=pendentes&mes=${month}|">
+          <svg aria-hidden="true"><use href="/icons.svg#CalendarClock"></use></svg>
+          Pendências
+          <b th:text="${d.pending.size()}"></b>
+        </a>
+        <a th:classappend="${tab=='contas'?'on':''}" th:href="|/?aba=contas&mes=${month}|">
+          <svg aria-hidden="true"><use href="/icons.svg#Wallet"></use></svg>
+          Contas
+        </a>
+        <a th:classappend="${tab=='metas'?'on':''}" th:href="|/?aba=metas&mes=${month}|">
+          <svg aria-hidden="true"><use href="/icons.svg#Target"></use></svg>
+          Metas
+        </a>
+        <a th:classappend="${tab=='categorias'?'on':''}" th:href="|/?aba=categorias&mes=${month}|">
+          <svg aria-hidden="true"><use href="/icons.svg#Tags"></use></svg>
+          Categorias
+        </a>
+      </nav>
+      <div class="profile">
+        <i th:text="${initial}"></i>
+        <div>
+          <strong th:text="${name}"></strong>
+          <a th:if="${demo}" href="/entrar">Modo demonstração</a>
+          <span th:unless="${demo}">Conta pessoal</span>
+        </div>
+        <a href="/entrar" th:if="${demo}" title="Entrar">
+          <svg aria-hidden="true"><use href="/icons.svg#ArrowRight"></use></svg>
+        </a>
+        <form th:unless="${demo}" th:action="@{/logout}" method="post">
+          <button title="Sair">
+            <svg aria-hidden="true"><use href="/icons.svg#LogOut"></use></svg>
+          </button>
+        </form>
+      </div>
+    </aside>
+    <main>
+      <header>
+        <div>
+          <h1 th:text="${title}"></h1>
+          <p
+            th:text="${tab=='pendentes'?'Todos os vencimentos, inclusive de outros meses.':tab=='inicio'?'Acompanhe o desempenho das suas finanças.':tab=='metas'?'Acompanhe o que já reservou. Metas não movimentam o saldo.':tab=='contas'?'Saldo inicial e lançamentos efetivados até o fim do mês selecionado.':tab=='categorias'?'Organize suas receitas e despesas.':'Consulte e edite seus lançamentos do mês.'}"
+          ></p>
+        </div>
+        <div class="tools">
+          <div class="month" th:if="${tab=='inicio'||tab=='extrato'||tab=='contas'}">
+            <a title="Mês anterior" th:href="|/?aba=${tab}&mes=${prev}|">
+              <svg aria-hidden="true"><use href="/icons.svg#ChevronLeft"></use></svg>
+            </a>
+            <a title="Voltar ao mês atual" th:href="|/?aba=${tab}|" th:text="${caption}"></a>
+            <a title="Próximo mês" th:href="|/?aba=${tab}&mes=${next}|">
+              <svg aria-hidden="true"><use href="/icons.svg#ChevronRight"></use></svg>
+            </a>
+          </div>
+          <a
+            class="primary"
+            th:href="|/?aba=${tab}&mes=${month}&form=${tab=='inicio'||tab=='extrato'||tab=='pendentes'?'entrada':'item'}|"
+          >
+            <svg aria-hidden="true"><use href="/icons.svg#Plus"></use></svg>
+            <span
+              th:text="${tab=='inicio'||tab=='extrato'||tab=='pendentes'?'Nova transação':'Nova '+kind}"
+            ></span>
+          </a>
+        </div>
+      </header>
+      <p th:if="${msg}" class="notice" th:text="${msg}"></p>
+      <th:block th:if="${tab=='inicio'}">
+        <section class="metrics">
+          <div class="panel main">
+            <div>
+              <i>
+                <svg aria-hidden="true"><use href="/icons.svg#Wallet"></use></svg>
+              </i>
+              Saldo total
+            </div>
+            <strong th:text="${d.money(d.balance)}"></strong>
+            <small>Em todas as contas</small>
+          </div>
+          <div class="panel">
+            <div>
+              <i class="green">
+                <svg aria-hidden="true"><use href="/icons.svg#ArrowDownLeft"></use></svg>
+              </i>
+              Receitas
+            </div>
+            <strong th:text="${d.money(d.income)}"></strong>
+            <small>Recebido no mês</small>
+          </div>
+          <div class="panel">
+            <div>
+              <i class="red">
+                <svg aria-hidden="true"><use href="/icons.svg#ArrowUpRight"></use></svg>
+              </i>
+              Despesas
+            </div>
+            <strong th:text="${d.money(d.expense)}"></strong>
+            <small>Pago no mês</small>
+          </div>
+          <div class="panel">
+            <div>
+              <i class="blue">
+                <svg aria-hidden="true"><use href="/icons.svg#TrendingUp"></use></svg>
+              </i>
+              Resultado
+            </div>
+            <strong th:text="${d.money(d.net)}"></strong>
+            <small>Receitas menos despesas</small>
+          </div>
+        </section>
+        <section class="charts">
+          <div class="panel">
+            <div class="line">
+              <h2>Fluxo de caixa</h2>
+              <small>Últimos 6 meses</small>
+            </div>
+            <div class="legend">
+              <span>
+                <em></em>
+                Receitas
+              </span>
+              <span>
+                <em></em>
+                Despesas
+              </span>
+            </div>
+            <div class="bars">
+              <div th:each="b:${d.bars}" tabindex="0">
+                <b th:style="|height:${b.inHeight}%|"></b>
+                <b th:style="|height:${b.outHeight}%|"></b>
+                <small th:text="${b.label}"></small>
+                <span th:text="|Receitas: ${d.money(b.income)} · Despesas: ${d.money(b.expense)}|"></span>
+              </div>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="line">
+              <h2>Despesas por categoria</h2>
+              <a th:href="|/?aba=extrato&tipo=despesa&mes=${month}|" title="Ver despesas">
+                <svg aria-hidden="true"><use href="/icons.svg#ArrowUpRight"></use></svg>
+              </a>
+            </div>
+            <div class="circle">
+              <div class="donut" th:style="|background:${d.gradient}|">
+                <div>
+                  <small>Total pago</small>
+                  <strong th:text="${d.money(d.expense)}"></strong>
+                </div>
+              </div>
+              <div class="keys">
+                <p th:if="${d.slices.empty}">Sem despesas no mês.</p>
+                <div th:each="s:${d.slices}" th:title="${d.money(s.amount)}">
+                  <em th:style="|background:${s.color}|"></em>
+                  <span th:text="${s.name}"></span>
+                  <b th:text="|${s.percent}%|"></b>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </th:block>
+      <section
+        th:if="${tab=='inicio'||tab=='extrato'||tab=='pendentes'}"
+        th:class="${tab=='inicio'?'charts lower':''}"
+      >
+        <div class="panel">
+          <div class="line">
+            <h2
+              th:text="${tab=='inicio'?'Transações recentes':tab=='extrato'?'Extrato mensal':'Próximos vencimentos'}"
+            ></h2>
+            <a th:if="${tab=='inicio'}" th:href="|/?aba=extrato&mes=${month}|">
+              Ver todas
+              <svg aria-hidden="true"><use href="/icons.svg#ArrowRight"></use></svg>
+            </a>
+          </div>
+          <form th:if="${tab!='inicio'}" class="filters" method="get">
+            <input type="hidden" name="aba" th:value="${tab}" />
+            <input type="hidden" name="mes" th:value="${month}" />
+            <input aria-label="Busca" name="q" placeholder="Buscar lançamento" th:value="${param.q}" />
+            <select name="tipo" aria-label="Tipo">
+              <option value="">Todos os tipos</option>
+              <option value="receita" th:selected="${param.tipo!=null and param.tipo[0]=='receita'}">
+                Receitas
+              </option>
+              <option value="despesa" th:selected="${param.tipo!=null and param.tipo[0]=='despesa'}">
+                Despesas
+              </option>
+            </select>
+            <select name="conta" aria-label="Conta">
+              <option value="">Todas as contas</option>
+              <option
+                th:each="a:${d.accounts}"
+                th:value="${a.id}"
+                th:selected="${param.conta!=null and param.conta[0]==a.id+''}"
+                th:text="${a.label}"
+              ></option>
+            </select>
+            <button class="secondary">
+              <svg aria-hidden="true"><use href="/icons.svg#Search"></use></svg>
+              Filtrar
+            </button>
+          </form>
+          <p class="empty" th:if="${rows.empty}">Nenhum lançamento encontrado.</p>
+          <div class="row" th:each="r:${rows}">
+            <a th:href="|/?aba=${tab}&mes=${month}&form=entrada&id=${r.id}|">
+              <i class="small" th:classappend="${r.amount.signum()>0?'green':'neutral'}">
+                <span th:if="${r.amount.signum()>0}">
+                  <svg aria-hidden="true"><use href="/icons.svg#ArrowDownLeft"></use></svg>
+                </span>
+                <span th:unless="${r.amount.signum()>0}">
+                  <svg aria-hidden="true"><use href="/icons.svg#CreditCard"></use></svg>
+                </span>
+              </i>
+              <div>
+                <strong th:text="${r.label}"></strong>
+                <small th:text="|${r.category} · ${r.account}|"></small>
+              </div>
+              <small th:text="${r.day()}"></small>
+              <div class="right">
+                <strong th:class="${r.amount.signum()>0?'plus':''}" th:text="${d.money(r.amount)}"></strong>
+                <small th:unless="${r.paid}" th:text="${r.overdue()?'Em atraso':'Pendente'}"></small>
+              </div>
+              <svg aria-hidden="true"><use href="/icons.svg#Pencil"></use></svg>
+            </a>
+            <form th:if="${!r.paid and tab!='inicio'}" th:action="@{/salvar}" method="post">
+              <input type="hidden" name="id" th:value="${r.id}" />
+              <input type="hidden" name="aba" th:value="${tab}" />
+              <button name="op" value="quitar" class="secondary" title="Efetivar hoje">
+                <svg aria-hidden="true"><use href="/icons.svg#Check"></use></svg>
+                Hoje
+              </button>
+            </form>
+          </div>
+        </div>
+        <div th:if="${tab=='inicio'}" class="panel">
+          <div class="line">
+            <h2>Metas financeiras</h2>
+            <a href="/?aba=metas">
+              Ver metas
+              <svg aria-hidden="true"><use href="/icons.svg#ArrowRight"></use></svg>
+            </a>
+          </div>
+          <p class="empty" th:if="${d.goals.empty}">Crie sua primeira meta para acompanhar o progresso.</p>
+          <a
+            th:each="g,idx:${d.goals}"
+            th:if="${idx.index<3}"
+            class="goal"
+            th:href="|/?aba=metas&form=item&id=${g.id}|"
+          >
+            <div class="line">
+              <strong th:text="${g.label}"></strong>
+              <b th:text="|${g.progress()}%|"></b>
+            </div>
+            <progress max="100" th:value="${g.progress()}"></progress>
+            <small th:text="|${d.money(g.amount)} de ${d.money(g.target)}|"></small>
+          </a>
+        </div>
+      </section>
+      <section class="cards" th:if="${tab=='contas'||tab=='categorias'||tab=='metas'}">
+        <a class="panel" th:each="x:${items}" th:href="|/?aba=${tab}&mes=${month}&form=item&id=${x.id}|">
+          <div class="line">
+            <h2 th:text="${x.label}"></h2>
+            <svg aria-hidden="true"><use href="/icons.svg#Pencil"></use></svg>
+          </div>
+          <h1 th:if="${tab=='contas'}" th:text="${d.money(d.balances[x.id])}"></h1>
+          <small th:if="${tab=='contas'}" th:text="|Inicial: ${d.money(x.amount)}|"></small>
+          <th:block th:if="${tab=='metas'}">
+            <progress max="100" th:value="${x.progress()}"></progress>
+            <small th:text="|${d.money(x.amount)} de ${d.money(x.target)} · ${x.progress()}%|"></small>
+          </th:block>
+        </a>
+        <p class="empty" th:if="${items.empty}" th:text="|Adicione sua primeira ${kind}.|"></p>
+      </section>
+      <div class="foot" th:if="${demo}">
+        Demonstração local com dados de exemplo.
+        <a href="/cadastro">
+          Criar minha conta
+          <svg aria-hidden="true"><use href="/icons.svg#ArrowRight"></use></svg>
+        </a>
+      </div>
+    </main>
+    <div th:if="${form=='entrada'||form=='item'||form=='delete'}" class="overlay">
+      <form class="panel editor" th:action="@{/salvar}" method="post">
+        <input type="hidden" name="aba" th:value="${tab}" />
+        <input type="hidden" name="mes" th:value="${month}" />
+        <input type="hidden" name="id" th:value="${param.id==null?'0':param.id[0]}" />
+        <div class="line">
+          <h2
+            th:text="${form=='delete'?'Confirmar exclusão':(param.id==null?'Nova ':'Editar ')+(form=='entrada'?'transação':kind)}"
+          ></h2>
+          <a aria-label="Fechar" th:href="|/?aba=${tab}&mes=${month}|"><svg aria-hidden="true"><use href="/icons.svg#X"></use></svg></a>
+        </div>
+        <th:block th:if="${form=='delete'}">
+          <p>Este registro será excluído permanentemente.</p>
+          <button
+            name="op"
+            th:value="${tab=='inicio'||tab=='pendentes'||tab=='extrato'?'excluir':'remover'}"
+            class="primary danger"
+          >
+            Excluir registro
+          </button>
+        </th:block>
+        <th:block th:if="${form=='entrada'}">
+          <label>
+            Descrição
+            <input name="nome" required maxlength="80" placeholder="Ex. Mercado" th:value="${e?.label}" />
+          </label>
+          <div class="pair">
+            <label>
+              Tipo
+              <select name="tipo">
+                <option value="despesa">Despesa</option>
+                <option value="receita" th:selected="${e!=null and e.amount.signum()>0}">Receita</option>
+              </select>
+            </label>
+            <label>
+              Valor (R$)
+              <input
+                name="valor"
+                inputmode="decimal"
+                required
+                placeholder="0,00"
+                th:value="${e?.amount?.abs()}"
+              />
+            </label>
+          </div>
+          <div class="pair">
+            <label>
+              Data
+              <input type="date" required name="data" th:value="${e==null?today:e.date}" />
+            </label>
+            <label>
+              Situação
+              <select name="pago">
+                <option value="sim">Efetivado</option>
+                <option value="nao" th:selected="${e==null?future:!e.paid}">Pendente</option>
+              </select>
+            </label>
+          </div>
+          <div class="pair">
+            <label>
+              Conta
+              <select name="conta" required>
+                <option
+                  th:each="a:${d.accounts}"
+                  th:value="${a.id}"
+                  th:selected="${e!=null and e.accountId==a.id}"
+                  th:text="${a.label}"
+                ></option>
+              </select>
+            </label>
+            <label>
+              Categoria
+              <select name="categoria" required>
+                <option
+                  th:each="c:${d.categories}"
+                  th:value="${c.id}"
+                  th:selected="${e!=null and e.categoryId==c.id}"
+                  th:text="${c.label}"
+                ></option>
+              </select>
+            </label>
+          </div>
+          <a th:if="${d.accounts.empty}" href="/?aba=contas&form=item">Criar conta primeiro</a>
+          <a th:if="${d.categories.empty}" href="/?aba=categorias&form=item">Criar categoria primeiro</a>
+        </th:block>
+        <th:block th:if="${form=='item'}">
+          <label>
+            Nome
+            <input name="nome" required maxlength="60" th:value="${item?.label}" />
+          </label>
+          <label th:if="${tab!='categorias'}">
+            <span th:text="${tab=='contas'?'Saldo inicial (R$)':'Valor reservado (R$)'}"></span>
+            <input name="valor" inputmode="decimal" required th:value="${item==null?'0':item.amount}" />
+          </label>
+          <label th:if="${tab=='metas'}">
+            Objetivo (R$)
+            <input name="alvo" required inputmode="decimal" th:value="${item?.target}" />
+          </label>
+        </th:block>
+        <div class="line" th:if="${form!='delete'}">
+          <a
+            th:if="${param.id!=null}"
+            class="erase"
+            th:href="|/?aba=${tab}&mes=${month}&form=delete&id=${form=='entrada'?e?.id:item?.id}|"
+          >
+            <svg aria-hidden="true"><use href="/icons.svg#Trash2"></use></svg>
+            Excluir
+          </a>
+          <button class="primary" name="op" th:value="${form}">
+            <svg aria-hidden="true"><use href="/icons.svg#Check"></use></svg>
+            Salvar
+          </button>
+        </div>
+      </form>
+    </div>
+  </body>
+</html>
