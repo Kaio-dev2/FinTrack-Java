@@ -130,7 +130,7 @@ public class Desktop extends Application {
     nav.getChildren()
         .addAll(
             spacer(),
-            label(access.name(owner), "user"),
+            label(owner.equals(DEMO) ? "Demonstração" : access.name(owner), "user"),
             button(
                 owner.equals(DEMO) ? "Entrar na conta" : "Sair",
                 () -> {
