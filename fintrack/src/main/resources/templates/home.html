@@ -197,6 +197,10 @@
               Ver todas
               <svg aria-hidden="true"><use href="/icons.svg#ArrowRight"></use></svg>
             </a>
+            <a th:if="${tab=='extrato'}" th:href="|/extrato.csv?mes=${month}|">
+              <svg aria-hidden="true"><use href="/icons.svg#Download"></use></svg>
+              CSV do mês
+            </a>
           </div>
           <form th:if="${tab!='inicio'}" class="filters" method="get">
             <input type="hidden" name="aba" th:value="${tab}" />
